@@ -2,7 +2,7 @@
 
 **The month-end desk: invoice, charge and payment are puzzle pieces. The machine only settles when the math closes to the cent.**
 
-English · [Português](README.pt-BR.md)
+English · [Português](README.pt-BR.md) · [Español](README.es.md)
 
 ![Orange desk with rows of puzzle pieces, each joining an invoice, a charge and a payment. A panel says a client paid only part and asks for a decision](docs/screen.webp)
 
@@ -22,17 +22,10 @@ At the end of the month someone matches the bank statement against what was bill
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  N[Invoice image] --> L[OCR in the browser] --> V[Invoice math and check digit]
-  X[Statement] --> E[Exact rule]
-  C[Charges] --> E
-  V --> E
-  E -->|closes, single answer| T[(Audit trail)]
-  E -->|left over| S[Learned similarity + Hungarian method]
-  S --> P((Person decides))
-  P --> T
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/architecture-dark.svg">
+  <img alt="The invoice image is read in the browser and its math is checked. The exact rule settles when everything closes to the cent. What is left gets a suggestion and a person decides. Everything lands in the audit trail." src="docs/readme/architecture.svg">
+</picture>
 
 ## Design decisions
 
@@ -42,6 +35,17 @@ flowchart LR
 | Similarity only suggests | 77 of 1,906 suggestions pointed to the wrong charge | One click per suggestion |
 | Code checks the reader | OCR swaps B for 8 and Z for 2, and the check digit shows it | Doubtful fields wait for a person |
 | Matching everyone at once | The best pair for one client can steal another client's payment | Cubic time, fine for one month |
+
+## Patterns used in the code
+
+| Pattern | Where |
+| :-- | :-- |
+| Cheap and certain first, doubtful later | [`public/motor.js`](public/motor.js) (`conciliar`) |
+| Record linkage with learned weights (Fellegi and Sunter) | `sinais`, `pontuar`, [`src/ajustar.mjs`](src/ajustar.mjs) |
+| Best match for everyone at once (Hungarian method) | `hungaro` |
+| Code checks what the model read | `conferirNota`, `cnpjValido` |
+| Chained audit trail | [`src/app.js`](src/app.js) (`baixarSelada`) |
+| Tuning and proof months kept apart | `AJUSTE`, `PROVA` |
 
 ## How it was tested
 

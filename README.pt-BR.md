@@ -2,7 +2,7 @@
 
 **A mesa do fim do mês: nota, cobrança e pagamento são peças de quebra-cabeça. A máquina só dá baixa quando a conta fecha no centavo.**
 
-[English](README.md) · Português
+[English](README.md) · Português · [Español](README.es.md)
 
 ![Mesa laranja com fileiras de peças de quebra-cabeça que unem nota, cobrança e pagamento. Um painel diz que o cliente pagou só uma parte e pede a decisão](docs/screen.webp)
 
@@ -22,17 +22,10 @@ No fim do mês alguém confere o extrato do banco com o que foi cobrado. O nome 
 
 ## Arquitetura
 
-```mermaid
-flowchart LR
-  N[Nota em imagem] --> L[OCR no navegador] --> V[Contas da nota e dígito]
-  X[Extrato] --> E[Regra exata]
-  C[Cobranças] --> E
-  V --> E
-  E -->|fecha, resposta única| T[(Trilha)]
-  E -->|sobrou| S[Semelhança aprendida + método húngaro]
-  S --> P((Pessoa decide))
-  P --> T
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/architecture.pt-BR-dark.svg">
+  <img alt="A imagem da nota é lida no navegador e as contas são refeitas. A regra exata dá baixa quando tudo fecha no centavo. O que sobra ganha uma sugestão e uma pessoa decide. Tudo vai para a trilha." src="docs/readme/architecture.pt-BR.svg">
+</picture>
 
 ## Decisões de projeto
 
@@ -42,6 +35,17 @@ flowchart LR
 | Semelhança só sugere | 77 de 1.906 sugestões apontavam a cobrança errada | Um clique por sugestão |
 | Código confere o leitor | O OCR troca B por 8 e Z por 2, e o dígito mostra | Campo duvidoso espera uma pessoa |
 | Casar todos de uma vez | O melhor par de um cliente pode tomar o pagamento de outro | Tempo cúbico, folgado para um mês |
+
+## Padrões usados no código
+
+| Padrão | Onde |
+| :-- | :-- |
+| O barato e certo primeiro, o duvidoso depois | [`public/motor.js`](public/motor.js) (`conciliar`) |
+| Ligação de registros com pesos aprendidos (Fellegi e Sunter) | `sinais`, `pontuar`, [`src/ajustar.mjs`](src/ajustar.mjs) |
+| Melhor par para todos de uma vez (método húngaro) | `hungaro` |
+| O código confere o que o modelo leu | `conferirNota`, `cnpjValido` |
+| Trilha encadeada | [`src/app.js`](src/app.js) (`baixarSelada`) |
+| Meses de ajuste e de prova separados | `AJUSTE`, `PROVA` |
 
 ## Como foi testado
 

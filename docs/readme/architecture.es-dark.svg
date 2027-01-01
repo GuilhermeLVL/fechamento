@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 652" width="1200" height="652" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"><title id="t">Arquitectura de Fechamento</title><desc id="d">La imagen de la factura se lee en el navegador y se rehacen sus cuentas. La regla exacta concilia cuando todo cuadra al centavo. Lo que sobra recibe una sugerencia y una persona decide. Todo queda en el registro.</desc><rect width="1200" height="652" rx="28" fill="#1c0a16"/>
+<path d="M360 112L428 112" fill="none" stroke="#ffb07a" stroke-width="3" stroke-linecap="round"/>
+<path d="M438 112L424 104L424 120Z" fill="#ffb07a" stroke="#ffb07a" stroke-width="2" stroke-linejoin="round"/>
+<path d="M760 112L828 112" fill="none" stroke="#ffb07a" stroke-width="3" stroke-linecap="round"/>
+<path d="M838 112L824 104L824 120Z" fill="#ffb07a" stroke="#ffb07a" stroke-width="2" stroke-linejoin="round"/>
+<path d="M360 308L428 308" fill="none" stroke="#ffb07a" stroke-width="3" stroke-linecap="round"/>
+<path d="M438 308L424 300L424 316Z" fill="#ffb07a" stroke="#ffb07a" stroke-width="2" stroke-linejoin="round"/>
+<path d="M1000 168L1000 196Q1000 210 986 210L614 210Q600 210 600 224L600 240" fill="none" stroke="#ffb07a" stroke-width="3" stroke-linecap="round"/>
+<path d="M600 250L608 236L592 236Z" fill="#ffb07a" stroke="#ffb07a" stroke-width="2" stroke-linejoin="round"/>
+<path d="M760 308L828 308" fill="none" stroke="#ffb07a" stroke-width="3" stroke-linecap="round"/>
+<path d="M838 308L824 300L824 316Z" fill="#ffb07a" stroke="#ffb07a" stroke-width="2" stroke-linejoin="round"/>
+<text x="800" y="296.0" font-size="17" fill="#d9b6c9" text-anchor="middle">sobró</text>
+<path d="M1000 364L1000 436" fill="none" stroke="#ffb07a" stroke-width="3" stroke-linecap="round"/>
+<path d="M1000 446L1008 432L992 432Z" fill="#ffb07a" stroke="#ffb07a" stroke-width="2" stroke-linejoin="round"/>
+<text x="1014" y="412" font-size="17" fill="#d9b6c9" text-anchor="start">sugerencia</text>
+<path d="M840 504L772 504" fill="none" stroke="#ffb07a" stroke-width="3" stroke-linecap="round"/>
+<path d="M762 504L776 512L776 496Z" fill="#ffb07a" stroke="#ffb07a" stroke-width="2" stroke-linejoin="round"/>
+<path d="M600 364L600 436" fill="none" stroke="#ffb07a" stroke-width="3" stroke-linecap="round"/>
+<path d="M600 446L608 432L592 432Z" fill="#ffb07a" stroke="#ffb07a" stroke-width="2" stroke-linejoin="round"/>
+<text x="614" y="412" font-size="17" fill="#d9b6c9" text-anchor="start">cuadra</text>
+<rect x="40" y="56" width="320" height="112" rx="20" fill="#4a2440" stroke="#4a2440" stroke-width="2.5"/>
+<text x="62" y="107" font-size="22" font-weight="700" fill="#ffe6d3">Imagen de la factura</text>
+<text x="62" y="133" font-size="18" fill="#ffe6d3">incluso arrugada o borrosa</text>
+<rect x="440" y="56" width="320" height="112" rx="20" fill="#ffb07a" stroke="#ffb07a" stroke-width="2.5"/>
+<text x="462" y="107" font-size="22" font-weight="700" fill="#101014">Lector de imagen</text>
+<text x="462" y="133" font-size="18" fill="#101014">Tesseract, en el navegador</text>
+<rect x="840" y="56" width="320" height="112" rx="20" fill="#32132a" stroke="#ffb07a" stroke-width="2.5"/>
+<text x="862" y="95.5" font-size="22" font-weight="700" fill="#fff2e8">Cuentas de la factura</text>
+<text x="862" y="121.5" font-size="18" fill="#d9b6c9">suma, impuesto y dígito del</text>
+<text x="862" y="144.5" font-size="18" fill="#d9b6c9">CNPJ</text>
+<rect x="40" y="252" width="320" height="112" rx="20" fill="#4a2440" stroke="#4a2440" stroke-width="2.5"/>
+<text x="62" y="303" font-size="22" font-weight="700" fill="#ffe6d3">Extracto y cobros</text>
+<text x="62" y="329" font-size="18" fill="#ffe6d3">el banco corta los nombres</text>
+<rect x="440" y="252" width="320" height="112" rx="20" fill="#32132a" stroke="#ffb07a" stroke-width="2.5"/>
+<text x="462" y="303" font-size="22" font-weight="700" fill="#fff2e8">Regla exacta</text>
+<text x="462" y="329" font-size="18" fill="#d9b6c9">una sola respuesta, al centavo</text>
+<rect x="840" y="252" width="320" height="112" rx="20" fill="#32132a" stroke="#ffb07a" stroke-width="2.5"/>
+<text x="862" y="291.5" font-size="22" font-weight="700" fill="#fff2e8">Similitud</text>
+<text x="862" y="317.5" font-size="18" fill="#d9b6c9">pesos aprendidos, método</text>
+<text x="862" y="340.5" font-size="18" fill="#d9b6c9">húngaro</text>
+<rect x="840" y="448" width="320" height="112" rx="20" fill="#ff8a3d" stroke="#ff8a3d" stroke-width="2.5"/>
+<text x="862" y="499" font-size="22" font-weight="700" fill="#2a0a20">Finanzas</text>
+<text x="862" y="525" font-size="18" fill="#2a0a20">aprueba, rechaza o arrastra</text>
+<rect x="440" y="448" width="320" height="112" rx="20" fill="#4a2440" stroke="#4a2440" stroke-width="2.5"/>
+<text x="462" y="499" font-size="22" font-weight="700" fill="#ffe6d3">Registro</text>
+<text x="462" y="525" font-size="18" fill="#ffe6d3">cada línea lleva el hash anterior</text>
+<rect x="44" y="602" width="24" height="18" rx="7" fill="#ffb07a" stroke="#ffb07a" stroke-width="2"/><text x="77" y="617" font-size="17" fill="#d9b6c9">Modelo entrenado</text>
+<rect x="260.43796875" y="602" width="24" height="18" rx="7" fill="#32132a" stroke="#ffb07a" stroke-width="2"/><text x="293.43796875" y="617" font-size="17" fill="#d9b6c9">Código fijo</text>
+<rect x="417.3559375" y="602" width="24" height="18" rx="7" fill="#ff8a3d" stroke="#ff8a3d" stroke-width="2"/><text x="450.3559375" y="617" font-size="17" fill="#d9b6c9">Persona</text>
+<rect x="553.17453125" y="602" width="24" height="18" rx="7" fill="#4a2440" stroke="#4a2440" stroke-width="2"/><text x="586.17453125" y="617" font-size="17" fill="#d9b6c9">Dato</text></svg>
