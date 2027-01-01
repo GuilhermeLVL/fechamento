@@ -1,19 +1,41 @@
 {
   "name": "fechamento",
-  "version": "1.0.0",
+  "version": "2.0.0",
+  "description": "Month-end reconciliation: reads invoices, bank files and spreadsheets, settles by exact rule, suggests the rest and keeps a tamper-evident trail. Browser app, HTTP API and MCP server share one TypeScript core.",
   "license": "MIT",
   "private": true,
   "type": "module",
+  "engines": { "node": ">=22.18" },
   "scripts": {
     "start": "npm run build && serve public",
+    "build": "node src/montar.mjs public",
+    "api": "node src/servidor/api.ts",
+    "api:demo": "node src/servidor/api.ts --exemplo",
+    "mcp": "node src/servidor/mcp.ts",
     "test": "node --test \"tests/*.test.ts\"",
-    "build": "esbuild src/app.js --bundle --minify --format=iife --target=es2022 --outfile=public/app.js",
-    "proof": "node proof.mjs",
+    "types": "tsc --noEmit",
+    "proof": "node src/provas/pontaaponta.ts 200",
+    "proof:reading": "node src/provas/medir.ts 50001 50",
+    "proof:speed": "node src/provas/pontaaponta.ts 1 480",
+    "samples": "node src/exemplos/gerar.mjs public",
     "tune": "node src/ajustar.mjs"
   },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "fflate": "^0.8.4",
+    "motion": "^12.23.24",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "zod": "^3.25.76"
+  },
   "devDependencies": {
-    "serve": "^14.2.4",
+    "@playwright/test": "^1.61.1",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
     "esbuild": "^0.25.0",
-    "three": "^0.185.1"
+    "serve": "^14.2.4",
+    "typescript": "~5.8.2"
   }
 }

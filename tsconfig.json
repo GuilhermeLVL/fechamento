@@ -1,0 +1,1 @@
+{ "compilerOptions": { "target": "ES2023", "module": "ESNext", "lib": ["ES2023", "ESNext.Disposable", "DOM", "DOM.Iterable"], "skipLibCheck": true, "moduleResolution": "bundler", "isolatedModules": true, "allowJs": true, "jsx": "react-jsx", "allowImportingTsExtensions": true, "noEmit": true, "types": ["node"] }, "include": ["src", "tests"] }

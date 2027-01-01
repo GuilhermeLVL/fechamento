@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cnpjValido, digitosCnpj, consertosCnpj, conferirNota, hungaro, nomeParecido, gerarMes, conciliar, corrigir, provarMes, somarProva, jurosDe, valorExato, PROVA, AJUSTE } from '../public/motor.js';
-import { mesDaMesa } from '../public/plano.js';
-import { LEITURAS } from '../public/leituras.js';
-import { LEITURA } from '../public/medida.js';
+import { cnpjValido, digitosCnpj, consertosCnpj, conferirNota, hungaro, nomeParecido, gerarMes, conciliar, corrigir, provarMes, somarProva, jurosDe, valorExato, PROVA, AJUSTE } from '../src/nucleo/motor.js';
+import { mesDaMesa } from '../src/nucleo/plano.js';
+import { LEITURAS } from '../src/nucleo/leituras.js';
+import { LEITURA } from '../src/nucleo/medida.js';
 
 test('fechamento: dígito do CNPJ com letras segue o exemplo oficial do Serpro', () => {
   assert.equal(digitosCnpj('12ABC34501DE'), '35'); assert.ok(cnpjValido('12.ABC.345/01DE-35')); assert.ok(!cnpjValido('12.ABC.345/01DE-36'));

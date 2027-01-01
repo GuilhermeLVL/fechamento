@@ -1,0 +1,1204 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Fechamento",
+    "version": "2.0.0",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    },
+    "description": "Lê notas, extratos e planilhas, liga o que fecha no centavo e guarda quem decidiu o resto. Valores em centavos."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8787"
+    }
+  ],
+  "security": [
+    {
+      "chave": []
+    }
+  ],
+  "paths": {
+    "/v1/arquivos": {
+      "post": {
+        "operationId": "enviarArquivo",
+        "summary": "Envia um arquivo, ou um ZIP com vários. Mandar o mesmo de novo não duplica nada.",
+        "parameters": [
+          {
+            "name": "nome",
+            "in": "query",
+            "description": "Nome do arquivo",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Certo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "arquivos": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Arquivo"
+                      }
+                    },
+                    "pendencias": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "arquivos",
+                    "pendencias"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Algo impediu. O campo detail diz o que fazer.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listarArquivos",
+        "summary": "Arquivos recebidos e o que aconteceu com cada um.",
+        "parameters": [
+          {
+            "name": "situacao",
+            "in": "query",
+            "description": "Filtra por situação",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Certo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "itens": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Arquivo"
+                      }
+                    }
+                  },
+                  "required": [
+                    "itens"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Algo impediu. O campo detail diz o que fazer.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/arquivos/{id}/colunas": {
+      "post": {
+        "operationId": "confirmarColunas",
+        "summary": "Confirma o que é cada coluna de uma planilha.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "cobrancas",
+                      "extrato",
+                      "notas"
+                    ]
+                  },
+                  "papeis": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "required": [
+                  "tipo",
+                  "papeis"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Certo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Arquivo"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Algo impediu. O campo detail diz o que fazer.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/registros": {
+      "get": {
+        "operationId": "buscarRegistros",
+        "summary": "Busca notas, cobranças e pagamentos. Os filtros se somam.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Texto livre: \"gráfica dezembro acima de 1.000\"",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cnpj",
+            "in": "query",
+            "description": "CNPJ ou CPF, com ou sem pontuação",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mes",
+            "in": "query",
+            "description": "AAAA-MM",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id_externo",
+            "in": "query",
+            "description": "Id do registro em outro sistema, exato",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "description": "nota, cobranca ou pagamento",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "description": "Até 500",
+            "schema": {
+              "type": "integer",
+              "default": 100,
+              "maximum": 500
+            }
+          },
+          {
+            "name": "depois",
+            "in": "query",
+            "description": "Cursor devolvido em proximo",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Certo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "itens": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Registro"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "entendido": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "proximo": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "itens",
+                    "total",
+                    "proximo"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Algo impediu. O campo detail diz o que fazer.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/registros/{id}": {
+      "get": {
+        "operationId": "verRegistro",
+        "summary": "Um registro com a história completa dele.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revelar",
+            "in": "query",
+            "description": "1 mostra o CPF inteiro. Fica na trilha com o seu nome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Certo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "registro": {
+                      "$ref": "#/components/schemas/Registro"
+                    },
+                    "historia": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Evento"
+                      }
+                    },
+                    "ligadoA": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "registro",
+                    "historia"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Algo impediu. O campo detail diz o que fazer.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/registros/{id}/ids": {
+      "post": {
+        "operationId": "guardarId",
+        "summary": "Guarda o id deste registro em outro sistema.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sistema": {
+                    "type": "string"
+                  },
+                  "valor": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "sistema",
+                  "valor"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Certo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Registro"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Algo impediu. O campo detail diz o que fazer.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/empresas/{doc}": {
+      "get": {
+        "operationId": "verEmpresa",
+        "summary": "Tudo de uma empresa: cobrado, pago e em aberto.",
+        "parameters": [
+          {
+            "name": "doc",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Certo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "nome": {
+                      "type": "string"
+                    },
+                    "documento": {
+                      "type": "string"
+                    },
+                    "cobrado": {
+                      "type": "integer"
+                    },
+                    "pago": {
+                      "type": "integer"
+                    },
+                    "emAberto": {
+                      "type": "integer"
+                    },
+                    "registros": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Registro"
+                      }
+                    }
+                  },
+                  "required": [
+                    "nome",
+                    "cobrado",
+                    "pago",
+                    "emAberto"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Algo impediu. O campo detail diz o que fazer.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pendencias": {
+      "get": {
+        "operationId": "listarPendencias",
+        "summary": "O que espera uma decisão, com motivo, sugestão e ações possíveis.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Certo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "itens": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Pendencia"
+                      }
+                    }
+                  },
+                  "required": [
+                    "itens"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Algo impediu. O campo detail diz o que fazer.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pendencias/{id}/decisao": {
+      "post": {
+        "operationId": "decidir",
+        "summary": "Aprova, recusa ou trata uma pendência. Acima do limite, a primeira chamada registra um sim e outra pessoa precisa dar o segundo.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "acao": {
+                    "type": "string"
+                  },
+                  "motivo": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "acao"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Certo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "aviso": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "registro": {
+                      "type": "integer"
+                    },
+                    "pendencias": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "registro",
+                    "pendencias"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Algo impediu. O campo detail diz o que fazer.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/trilha/{n}/desfazer": {
+      "post": {
+        "operationId": "desfazer",
+        "summary": "Desfaz uma decisão. O registro antigo continua na trilha.",
+        "parameters": [
+          {
+            "name": "n",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Certo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "registro": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "registro"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Algo impediu. O campo detail diz o que fazer.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/trilha": {
+      "get": {
+        "operationId": "verTrilha",
+        "summary": "Os registros da trilha, do mais novo para o mais antigo.",
+        "parameters": [
+          {
+            "name": "limite",
+            "in": "query",
+            "description": "Até 500",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Certo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "itens": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Evento"
+                      }
+                    }
+                  },
+                  "required": [
+                    "itens"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Algo impediu. O campo detail diz o que fazer.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/trilha/verificacao": {
+      "get": {
+        "operationId": "verificarTrilha",
+        "summary": "Refaz todos os selos e diz se a corrente está inteira.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Certo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "conferidos": {
+                      "type": "integer"
+                    },
+                    "porque": {
+                      "type": "string"
+                    },
+                    "seloFinal": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "conferidos"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Algo impediu. O campo detail diz o que fazer.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/resumo": {
+      "get": {
+        "operationId": "resumo",
+        "summary": "Os números do mês.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Certo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Algo impediu. O campo detail diz o que fazer.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mes/fechamento": {
+      "post": {
+        "operationId": "fecharMes",
+        "summary": "Fecha o mês. Recusa enquanto houver pendência.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Certo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "registro": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "registro"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Algo impediu. O campo detail diz o que fazer.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/saidas/lancamentos.csv": {
+      "get": {
+        "operationId": "baixarLancamentos",
+        "summary": "Lançamentos em partidas dobradas, no leiaute de docs/journal-layout.md.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Certo",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Algo impediu. O campo detail diz o que fazer.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/saidas/fechamento.xlsx": {
+      "get": {
+        "operationId": "baixarPlanilha",
+        "summary": "Registros, baixas e lançamentos em uma planilha.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Certo",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Algo impediu. O campo detail diz o que fazer.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/saidas/fechamento.json": {
+      "get": {
+        "operationId": "baixarJson",
+        "summary": "O mês inteiro em JSON.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Certo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Algo impediu. O campo detail diz o que fazer.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "chave": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Registro": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "nota",
+              "cobranca",
+              "pagamento"
+            ]
+          },
+          "numero": {
+            "type": "string"
+          },
+          "empresa": {
+            "type": "string"
+          },
+          "documento": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "type": "string"
+          },
+          "valor": {
+            "type": "integer",
+            "description": "em centavos"
+          },
+          "moeda": {
+            "type": "string"
+          },
+          "situacao": {
+            "type": "string"
+          },
+          "responsavel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ids": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "arquivo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "valor",
+          "situacao",
+          "ids"
+        ]
+      },
+      "Pendencia": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "direcao": {
+            "type": "string",
+            "enum": [
+              "receber",
+              "pagar"
+            ]
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "sugestao": {
+            "type": "string"
+          },
+          "valor": {
+            "type": "integer"
+          },
+          "diferenca": {
+            "type": "integer"
+          },
+          "pagamento": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cobrancas": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nota": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "acoes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "rotulo": {
+                  "type": "string"
+                },
+                "principal": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "rotulo",
+                "principal"
+              ]
+            }
+          },
+          "esperaSegundaPessoa": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "primeira": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "titulo",
+          "acoes"
+        ]
+      },
+      "Arquivo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "formato": {
+            "type": "string"
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "lido",
+              "repetido",
+              "problema",
+              "confirmar",
+              "recusado"
+            ]
+          },
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "acao": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "avisos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "registros": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "planilha": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "situacao",
+          "sha256"
+        ]
+      },
+      "Evento": {
+        "type": "object",
+        "properties": {
+          "n": {
+            "type": "integer"
+          },
+          "quando": {
+            "type": "string"
+          },
+          "quem": {
+            "type": "string"
+          },
+          "texto": {
+            "type": "string"
+          },
+          "detalhe": {
+            "type": "string"
+          },
+          "selo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "n",
+          "quando",
+          "quem",
+          "texto",
+          "selo"
+        ]
+      },
+      "Problema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "status"
+        ]
+      }
+    }
+  }
+}

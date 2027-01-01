@@ -1,0 +1,31 @@
+/** A cena em que o mês se liga: três listas fora de ordem, traços que acham o par, linhas que se alinham. O que fechou sobe para a régua. O que sobrou fica. */
+import { useEffect, useRef } from 'react';
+import { numero } from '../nucleo/basico.ts';
+import { loja } from './loja.ts';
+
+interface Peca { id: string; col: 0 | 1 | 2; de: number; para: number; texto: string; valor: number; ok: boolean; el?: HTMLElement; y: number }
+const suave = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - (1 - t) ** 4 * (1 + 4 * t * .15)), entre = (t: number, a: number, b: number) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+export function Encaixe({ fim }: { fim: () => void }) {
+  const caixa = useRef<HTMLDivElement>(null), tela = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const b = loja.base, raiz = caixa.current!, W = raiz.clientWidth, H = raiz.clientHeight, grupos: { n: string[]; c: string[]; p: string[]; ok: boolean }[] = [];
+    for (const x of b.baixas.values()) { const n = [...new Set(x.cobs.map((c) => b.notaDe(b.cobrancas.get(c)!)?.id).filter((y): y is string => !!y))]; grupos.push({ n, c: x.cobs, p: [x.pag], ok: true }); } for (const k of b.casos) grupos.push({ n: k.nota ? [k.nota] : [...new Set(k.cobs.map((c) => b.notaDe(b.cobrancas.get(c)!)?.id).filter((y): y is string => !!y))], c: k.cobs, p: k.pag ? [k.pag] : [], ok: false });
+    grupos.sort((x, y) => Number(x.ok) - Number(y.ok)); const pecas = new Map<string, Peca>(); let linha = 0; const total = grupos.reduce((t, g) => t + Math.max(g.n.length, g.c.length, g.p.length, 1), 0), passo = Math.min(28, (H - 26) / total), y0 = 26;
+    const põe = (id: string, col: 0 | 1 | 2, l: number, ok: boolean) => { const r = b.get(id)!; if (pecas.has(id)) return; pecas.set(id, { id, col, de: 0, para: l, ok, y: 0, valor: r.classe === 'nota' ? r.total : r.valor, texto: r.classe === 'nota' ? `${r.numero} ${(b.direcao(r) === 'pagar' ? r.emissor : r.tomador).nome}` : r.classe === 'cobranca' ? r.cliente.nome : (r.nome ?? r.codigo ?? r.texto) }); };
+    for (const g of grupos) { const alt = Math.max(g.n.length, g.c.length, g.p.length, 1); g.n.forEach((x, i) => põe(x, 0, linha + i, g.ok)); g.c.forEach((x, i) => põe(x, 1, linha + i, g.ok)); g.p.forEach((x, i) => põe(x, 2, linha + i, g.ok)); linha += alt; }
+    for (const col of [0, 1, 2] as const) { const l = [...pecas.values()].filter((p) => p.col === col), ordem = l.map((_, i) => i).sort((x, y) => ((x * 7919 + col * 31) % 101) - ((y * 7919 + col * 31) % 101)), vao = total / Math.max(1, l.length); l.forEach((p, i) => { p.de = ordem.indexOf(i) * vao; }); }
+    const larg = [W * .3, W * .27, W * .27], x0 = [0, W * .365, W - W * .27]; for (const p of pecas.values()) { const e = document.createElement('div'); e.className = 'e-peca'; e.dataset.ok = String(p.ok); e.style.cssText = `left:${x0[p.col]}px;width:${larg[p.col]}px;height:${passo - 1}px`; const s = document.createElement('span'), v = document.createElement('b'); s.textContent = p.texto; v.textContent = numero(p.valor); e.append(s, v); raiz.append(e); p.el = e; }
+    const elos: { a: Peca; z: Peca; ok: boolean; i: number }[] = []; grupos.forEach((g, i) => { for (const c of g.c) { const C = pecas.get(c)!; for (const n of g.n) if (b.notaDe(b.cobrancas.get(c)!)?.id === n) elos.push({ a: pecas.get(n)!, z: C, ok: g.ok || true, i }); for (const p of g.p) elos.push({ a: C, z: pecas.get(p)!, ok: g.ok, i }); } });
+    const c = tela.current!, k = Math.min(2, devicePixelRatio), g2 = c.getContext('2d')!; c.width = W * k; c.height = H * k; const css = getComputedStyle(document.documentElement), ameixa = css.getPropertyValue('--ameixa').trim(), tang = css.getPropertyValue('--tangerina').trim(), t0 = performance.now(), regua = document.getElementById('regua')!, N = grupos.length; let vivo = true, sumiu = false;
+    const TR = 500, AL = 1900, SOBE = 3500, FIM = 4700;
+    const quadro = (agora: number) => {
+      if (!vivo) return; const t = agora - t0; g2.setTransform(k, 0, 0, k, 0, 0); g2.clearRect(0, 0, W, H); let n = 0;
+      for (const p of pecas.values()) { const at = suave(entre(t, AL + p.para * 22, AL + 1000 + p.para * 22)), ent = suave(entre(t, p.col * 110 + p.de * 9, 420 + p.col * 110 + p.de * 9)); p.y = y0 + (p.de + (p.para - p.de) * at) * passo; let sobe = 0; if (p.ok) { const d = (total - p.para) * 16; sobe = entre(t, SOBE + d, SOBE + 620 + d); sobe = sobe * sobe; } p.el!.style.transform = `translate3d(0,${p.y + (1 - ent) * 26 - sobe * (p.y + 130)}px,0)`; p.el!.style.opacity = String(ent * (1 - sobe)); (p as any).some = 1 - sobe; n++; } void n;
+      for (const e of elos) { const d = TR + e.i * 34, pr = suave(entre(t, d, d + 520)); if (!pr) continue; const xa = x0[e.a.col] + larg[e.a.col] + 4, xz = x0[e.z.col] - 4, ya = e.a.y + passo / 2 - 1, yz = e.z.y + passo / 2 - 1, m = (xa + xz) / 2, al = Math.min((e.a as any).some, (e.z as any).some); g2.globalAlpha = al; g2.strokeStyle = e.ok ? ameixa : tang; g2.lineWidth = e.ok ? 1.5 : 2; const L = Math.hypot(xz - xa, yz - ya) * 1.18; g2.setLineDash(pr < 1 ? [L * pr, L] : e.ok ? [] : [5, 5]); g2.beginPath(); g2.moveTo(xa, ya); g2.bezierCurveTo(m, ya, m, yz, xz, yz); g2.stroke(); if (pr === 1) { g2.setLineDash([]); g2.fillStyle = e.ok ? ameixa : tang; g2.beginPath(); g2.arc(xa, ya, 2.5, 0, 7); g2.arc(xz, yz, 2.5, 0, 7); g2.fill(); } }
+      if (t > SOBE && !sumiu) { sumiu = true; loja.por({ encaixe: false }); regua.dataset.sobe = ''; setTimeout(() => delete regua.dataset.sobe, 1400); } if (t < FIM) requestAnimationFrame(quadro); else fim();
+    };
+    void N; requestAnimationFrame(quadro); const pula = (e: Event) => { if (e.type === 'keydown' && ['Tab', 'Shift'].includes((e as KeyboardEvent).key)) return; vivo = false; loja.por({ encaixe: false }); fim(); }; addEventListener('keydown', pula); raiz.addEventListener('pointerdown', pula);
+    return () => { vivo = false; removeEventListener('keydown', pula); raiz.removeEventListener('pointerdown', pula); raiz.querySelectorAll('.e-peca').forEach((e) => e.remove()); };
+  }, []);
+  return <div className="encaixe" ref={caixa} aria-label="Ligando notas, cobranças e pagamentos"><canvas ref={tela} /><b style={{ left: 0 }}>Nota</b><b style={{ left: '36.5%' }}>Cobrança</b><b style={{ left: '73%' }}>Pagamento</b></div>;
+}

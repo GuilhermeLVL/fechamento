@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 652" width="1200" height="652" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"><title id="t">Arquitetura do Fechamento</title><desc id="d">A imagem da nota é lida no navegador e as contas são refeitas. A regra exata dá baixa quando tudo fecha no centavo. O que sobra ganha uma sugestão e uma pessoa decide. Tudo vai para a trilha.</desc><rect width="1200" height="652" rx="28" fill="#1c0a16"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 652" width="1200" height="652" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"><title id="t">Arquitetura do Fechamento</title><desc id="d">Notas, arquivos do banco e planilhas passam por um leitor para cada formato e as contas são refeitas. A regra exata dá baixa quando tudo fecha no centavo. O que sobra ganha uma sugestão e uma pessoa decide. Tudo vai para a trilha.</desc><rect width="1200" height="652" rx="28" fill="#1c0a16"/>
 <path d="M360 112L428 112" fill="none" stroke="#ffb07a" stroke-width="3" stroke-linecap="round"/>
 <path d="M438 112L424 104L424 120Z" fill="#ffb07a" stroke="#ffb07a" stroke-width="2" stroke-linejoin="round"/>
 <path d="M760 112L828 112" fill="none" stroke="#ffb07a" stroke-width="3" stroke-linecap="round"/>
@@ -19,11 +19,11 @@
 <path d="M600 446L608 432L592 432Z" fill="#ffb07a" stroke="#ffb07a" stroke-width="2" stroke-linejoin="round"/>
 <text x="614" y="412" font-size="17" fill="#d9b6c9" text-anchor="start">fechou</text>
 <rect x="40" y="56" width="320" height="112" rx="20" fill="#4a2440" stroke="#4a2440" stroke-width="2.5"/>
-<text x="62" y="107" font-size="22" font-weight="700" fill="#ffe6d3">Nota em imagem</text>
-<text x="62" y="133" font-size="18" fill="#ffe6d3">até amassada ou borrada</text>
+<text x="62" y="107" font-size="22" font-weight="700" fill="#ffe6d3">Arquivos do mês</text>
+<text x="62" y="133" font-size="18" fill="#ffe6d3">XML, PDF, foto, planilha, ZIP</text>
 <rect x="440" y="56" width="320" height="112" rx="20" fill="#ffb07a" stroke="#ffb07a" stroke-width="2.5"/>
-<text x="462" y="107" font-size="22" font-weight="700" fill="#101014">Leitor de imagem</text>
-<text x="462" y="133" font-size="18" fill="#101014">Tesseract, no navegador</text>
+<text x="462" y="107" font-size="22" font-weight="700" fill="#101014">Leitores de arquivo</text>
+<text x="462" y="133" font-size="18" fill="#101014">o modelo só lê as fotos</text>
 <rect x="840" y="56" width="320" height="112" rx="20" fill="#32132a" stroke="#ffb07a" stroke-width="2.5"/>
 <text x="862" y="107" font-size="22" font-weight="700" fill="#fff2e8">Contas da nota</text>
 <text x="862" y="133" font-size="18" fill="#d9b6c9">soma, imposto e dígito do CNPJ</text>
@@ -39,7 +39,7 @@
 <text x="862" y="340.5" font-size="18" fill="#d9b6c9">húngaro</text>
 <rect x="840" y="448" width="320" height="112" rx="20" fill="#ff8a3d" stroke="#ff8a3d" stroke-width="2.5"/>
 <text x="862" y="499" font-size="22" font-weight="700" fill="#2a0a20">Financeiro</text>
-<text x="862" y="525" font-size="18" fill="#2a0a20">aprova, recusa ou arrasta</text>
+<text x="862" y="525" font-size="18" fill="#2a0a20">aprova, recusa ou desfaz</text>
 <rect x="440" y="448" width="320" height="112" rx="20" fill="#4a2440" stroke="#4a2440" stroke-width="2.5"/>
 <text x="462" y="487.5" font-size="22" font-weight="700" fill="#ffe6d3">Trilha</text>
 <text x="462" y="513.5" font-size="18" fill="#ffe6d3">cada linha leva o hash da</text>

@@ -1,3 +1,6 @@
 tesseract.js 7.0.0 e tesseract.js-core 7.0.0: Apache-2.0, https://github.com/naptha/tesseract.js
 Dados do português (4.0.0_best_int), pacote @tesseract.js-data/por 1.0.0: MIT, https://github.com/naptha/tessdata
 Letra Gabarito: SIL Open Font License 1.1, https://github.com/naipefoundry/gabarito
+pdf.js 6.5 (pdfjs-dist), da Mozilla: Apache-2.0, https://github.com/mozilla/pdf.js
+Dentro de app.js e worker.js: React (MIT), Motion (MIT) e fflate (MIT)
+Letras Archivo e Instrument Sans: SIL Open Font License 1.1

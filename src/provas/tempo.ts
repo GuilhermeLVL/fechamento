@@ -1,0 +1,7 @@
+/** 500 arquivos misturados, do byte ao caso para decidir. node provas/tempo.ts [quantos] */
+import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url';
+import { Base } from '../nucleo/base.ts'; import { sha256Hex } from '../nucleo/sha256.ts'; import { lerArquivo, lerPlanilhaConfirmada } from '../ler/porta.ts'; import { pedacosDoPdf } from '../ler/pdf.ts'; import { conjunto, EU } from './conjunto.ts';
+const quantos = Number(process.argv[2] ?? 500), alvo = process.env.PDFJS ?? createRequire(import.meta.url).resolve('pdfjs-dist/legacy/build/pdf.mjs'), pdfjs = await import(pathToFileURL(alvo).href); if (process.env.PDFJS_WORKER) pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(process.env.PDFJS_WORKER).href;
+const l = conjunto(90001, Math.ceil(quantos / 17)).slice(0, quantos), b = new Base({ empresa: EU, mes: '2026-12', aceitaTeste: true }), t0 = performance.now(); let ok = 0;
+for (const p of l) { let r: any; try { r = await lerArquivo(p.nome, p.bytes, { pdf: (x) => pedacosDoPdf(pdfjs, x) }); if (r.planilha) r = lerPlanilhaConfirmada(p.bytes, r.planilha); } catch (e) { r = e; } if (b.receber({ nome: p.nome, tamanho: p.bytes.length, hash: sha256Hex(p.bytes) }, r).situacao === 'lido') ok++; }
+const t1 = performance.now(); b.completar(); const r = b.conciliar(), t2 = performance.now(); console.log(JSON.stringify({ arquivos: l.length, lidos: ok, registros: b.notas.size + b.cobrancas.size + b.pagamentos.size, baixas: r.baixas, casos: b.casos.length, lerMs: Math.round(t1 - t0), ligarMs: Math.round(t2 - t1) }));
