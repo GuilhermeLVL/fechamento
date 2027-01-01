@@ -85,3 +85,7 @@ npm run proof    # the table above, in about a second
 - `src/mesa.js`: the 3D desk.
 - `src/ajustar.mjs`: learns the similarity weights (`npm run tune`).
 - `proof.mjs`: reproduces the table above.
+
+## License
+
+[MIT](LICENSE). Built by [Guilherme Pinheiro de Oliveira](https://full-stack-ai-portfolio.vercel.app/). The image reader and its language data keep their own licenses, listed in `public/leitor/CREDITOS.txt`.

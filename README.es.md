@@ -85,3 +85,7 @@ npm run proof    # la tabla de arriba, en cerca de un segundo
 - `src/mesa.js`: la mesa en 3D.
 - `src/ajustar.mjs`: aprende los pesos de la similitud (`npm run tune`).
 - `proof.mjs`: rehace la tabla de arriba.
+
+## Licencia
+
+[MIT](LICENSE). Hecho por [Guilherme Pinheiro de Oliveira](https://full-stack-ai-portfolio.vercel.app/). El lector de imagen y los datos de idioma tienen su propia licencia, en `public/leitor/CREDITOS.txt`.
