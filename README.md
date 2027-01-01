@@ -6,7 +6,7 @@ English · [Português](README.pt-BR.md) · [Español](README.es.md)
 
 ![Reconciliation screen: ten cases waiting for a person, each row joining invoice, charge and payment. The panel says a client paid only part and offers to settle what came in](docs/screen.webp)
 
-**[Try it in the browser](https://full-stack-ai-portfolio.vercel.app/projects?p=fechamento)**. The interface is in Portuguese.
+**[Try it in the browser](https://full-stack-ai-portfolio.vercel.app/projects?p=fechamento)**. The screen, the search and the exported files speak English, Portuguese, Spanish and Chinese. The sample files are Brazilian, in Portuguese.
 
 ## The problem
 

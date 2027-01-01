@@ -3,9 +3,9 @@
 :root { --ameixa: #35102b; --ameixa2: #6a4f63; --ameixa3: #4b2240; --chao: #f0eef1; --papel: #fff; --linha: #ddd6dc; --tangerina: #ff7a2f; --tang-t: #a53f08; --tang-f: #fff1e8; --risco: #b0122c; --risco-f: #fdecee; --mola: cubic-bezier(.2, .9, .25, 1); color-scheme: light; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
-body { font: 400 15px/1.45 Arq, system-ui, sans-serif; color: var(--ameixa); background: var(--chao); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+body { font: 400 15px/1.45 Arq, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif; color: var(--ameixa); background: var(--chao); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
 #app { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-h1, h2, h3, .marca, .grande, .valorzao { font-family: Gaba, Arq, sans-serif; letter-spacing: -.012em; line-height: 1.15; text-wrap: balance; }
+h1, h2, h3, .marca, .grande, .valorzao { font-family: Gaba, Arq, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; letter-spacing: -.012em; line-height: 1.15; text-wrap: balance; }
 h1 { font-size: 30px; font-weight: 700; } h2 { font-size: 20px; font-weight: 650; } h3 { font-size: 17px; font-weight: 650; margin: 24px 0 8px; }
 button, input, select, textarea { font: inherit; color: inherit; } button { background: none; border: 0; cursor: pointer; } ul, ol { list-style: none; } small { font-size: 14px; color: var(--ameixa2); } a { color: inherit; text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--tangerina); outline-offset: 2px; border-radius: 8px; }
@@ -84,3 +84,8 @@ details summary { min-height: 40px; display: flex; align-items: center; font-wei
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition: none !important; } }
 @media print { @page { margin: 18mm; } body { background: #fff; } body > :not(.so-papel) { display: none !important; } .so-papel { display: block; } .relatorio { font-size: 11pt; } }
+
+/* ---------- outras línguas ---------- */
+.tab .dt { white-space: nowrap; }
+/* Chinês: fonte do sistema, sem letra apertada. */
+:lang(zh) * { letter-spacing: 0 !important; }

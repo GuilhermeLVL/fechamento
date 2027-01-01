@@ -6,7 +6,7 @@
 
 ![Pantalla de conciliación: diez casos esperan a una persona, cada fila une factura, cobro y pago. El panel dice que el cliente pagó solo una parte y ofrece registrar lo que entró](docs/screen.webp)
 
-**[Ábrelo en el navegador](https://full-stack-ai-portfolio.vercel.app/projects?p=fechamento)**. La interfaz está en portugués.
+**[Ábrelo en el navegador](https://full-stack-ai-portfolio.vercel.app/projects?p=fechamento)**. La pantalla, la búsqueda y los archivos exportados están en español, inglés, portugués y chino. Los archivos de ejemplo son brasileños, en portugués.
 
 ## El problema
 

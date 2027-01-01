@@ -6,7 +6,7 @@
 
 ![Tela de conciliação: dez casos esperam uma pessoa, cada linha une nota, cobrança e pagamento. O painel diz que o cliente pagou só uma parte e oferece dar baixa no que entrou](docs/screen.webp)
 
-**[Abra no navegador](https://full-stack-ai-portfolio.vercel.app/projects?p=fechamento)**
+**[Abra no navegador](https://full-stack-ai-portfolio.vercel.app/projects?p=fechamento)**. A tela, a busca e os arquivos exportados falam português, inglês, espanhol e chinês.
 
 ## O problema
 

@@ -2,6 +2,7 @@
 import { Base } from './base.ts';
 import { centavos, dataIso, dinheiro, ehCpf, limpaCnpj, MESES, mesPorExtenso, mostraData, mostraDoc, semAcento, simples, soDigitos } from './basico.ts';
 import { nomeParecido } from './motor.js';
+import { PALAVRAS, separaChines, type Lingua } from './linguas.ts';
 import type { Cobranca, Nota, Pagamento, Registro } from './tipos.ts';
 
 export type Situacao = 'em aberto' | 'atrasada' | 'paga' | 'sem par' | 'ligado' | 'cancelada' | 'com problema' | 'esperando a segunda pessoa' | 'resolvido' | 'soma de boletos' | 'valida';
@@ -28,9 +29,11 @@ const SIT: [RegExp, string, (f: Ficha) => boolean][] = [
 const CLASSE: [RegExp, Registro['classe'], string][] = [[/^notas?$/, 'nota', 'notas'], [/^(cobrancas?|contas?|titulos?)$/, 'cobranca', 'cobranças'], [/^(pagamentos?|extrato|lancamentos?)$/, 'pagamento', 'pagamentos']];
 const FORMAS: Record<string, string> = { pix: 'pix', boleto: 'boleto', boletos: 'boleto', cartao: 'cartao', ted: 'ted', aplicativo: 'app', app: 'app' };
 const V = String.raw`(?:r\$ ?)?(\d[\d.,]*(?: ?mil)?)`; const din = (s: string) => { const mil = /mil$/.test(s), c = centavos(s.replace(/ ?mil$/, '')); return c === null ? null : mil ? c * 1000 : c; };
-/** Lê a frase da esquerda para a direita e tira dela tudo que reconhece. O que sobra é nome. */
-export function entender(q: string, b?: Base): Filtro[] {
-  let s = ` ${semAcento(q).toLowerCase().replace(/\s+/g, ' ').trim()} `; const out: Filtro[] = []; const ano = b?.o.mes.slice(0, 4) ?? '2026';
+const ROTULO_FORMA = { pix: 'Pix', boleto: 'Boleto', cartao: 'Cartão', ted: 'Transferência', app: 'Aplicativo' };
+/** Lê a frase da esquerda para a direita e tira dela tudo que reconhece. O que sobra é nome. O português vale sempre, e `lingua` soma as palavras de outra língua. */
+export function entender(q: string, b?: Base, lingua: string = 'pt'): Filtro[] {
+  const O = PALAVRAS[lingua as Exclude<Lingua, 'pt'>] as (typeof PALAVRAS)['en'] | undefined;
+  let s = ` ${semAcento(q).toLowerCase().replace(/\s+/g, ' ').trim()} `; if (lingua === 'zh') s = separaChines(s); const out: Filtro[] = []; const ano = b?.o.mes.slice(0, 4) ?? '2026';
   const tira = (re: RegExp, f: (m: RegExpExecArray) => Omit<Filtro, 'cru'> | null) => { for (let m = re.exec(s); m; m = re.exec(s)) { const r = f(m); if (!r) return; out.push({ ...r, cru: m[0].trim() }); s = `${s.slice(0, m.index)} ${s.slice(m.index + m[0].length)}`; } };
   // chave de acesso e documentos
   tira(/ (?:\d[ .]?){44,50} /, (m) => { const k = soDigitos(m[0]); return { tipo: 'chave', rotulo: `Chave ${k.slice(0, 4)}…${k.slice(-4)}`, bate: (f) => f.codigos.includes(k) }; });
@@ -43,24 +46,42 @@ export function entender(q: string, b?: Base): Filtro[] {
   tira(new RegExp(` (?:abaixo de|menos de|menor(?:es)? que|ate|<) ?${V} `), (m) => { const x = din(m[1]); return x === null ? null : { tipo: 'valor', rotulo: `Abaixo de ${dinheiro(x)}`, bate: (f) => f.valor < x }; });
   tira(/ (?:r\$ ?)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2}) /, (m) => { const x = centavos(m[1]); return x === null ? null : { tipo: 'valor', rotulo: dinheiro(x), bate: (f) => f.valor === x }; });
   tira(/ r\$ ?(\d[\d.]*) /, (m) => { const x = centavos(m[1]); return x === null ? null : { tipo: 'valor', rotulo: dinheiro(x), bate: (f) => f.valor === x }; });
+  if (O) { // os mesmos valores, escritos em outra língua
+    const vz = Object.keys(O.vezes).join('|'), W = `(?:r\\$ ?)?(\\d[\\d.,]*(?: ?(?:${vz}))?)${O.moeda}`, num = (x: string | undefined) => { if (!x) return null; const k = new RegExp(`(${vz})$`).exec(x), c = centavos(k ? x.slice(0, k.index) : x.replace(/[.,]$/, '')); return c === null ? null : c * (k ? O.vezes[k[1]] : 1); }, um = (m: RegExpExecArray) => num(m.slice(1).find(Boolean));
+    tira(new RegExp(` ${O.entre(W)} `), (m) => { const x = num(m[1]), y = num(m[2]); return x === null || y === null ? null : { tipo: 'valor', rotulo: `Entre ${dinheiro(x)} e ${dinheiro(y)}`, bate: (f) => f.valor >= x && f.valor <= y }; });
+    tira(new RegExp(` ${O.abaixo(W)} `), (m) => { const x = um(m); return x === null ? null : { tipo: 'valor', rotulo: `Abaixo de ${dinheiro(x)}`, bate: (f) => f.valor < x }; });
+    tira(new RegExp(` ${O.acima(W)} `), (m) => { const x = um(m); return x === null ? null : { tipo: 'valor', rotulo: `Acima de ${dinheiro(x)}`, bate: (f) => f.valor > x }; });
+    tira(/ (?:r\$ ?)?(\d{1,3}(?:,\d{3})*\.\d{2}|\d+\.\d{2}) /, (m) => { const x = centavos(m[1]); return x === null ? null : { tipo: 'valor', rotulo: dinheiro(x), bate: (f) => f.valor === x }; });
+    tira(/ r\$ ?(\d[\d.,]*) /, (m) => { const x = centavos(m[1]); return x === null ? null : { tipo: 'valor', rotulo: dinheiro(x), bate: (f) => f.valor === x }; });
+  }
   // datas
   tira(/ (\d{1,2}\/\d{1,2}\/\d{2,4}) /, (m) => { const d = dataIso(m[1]); return d ? { tipo: 'dia', rotulo: mostraData(d), bate: (f) => f.data === d } : null; });
   tira(/ (0?[1-9]|1[0-2])\/(20\d{2}) /, (m) => { const am = `${m[2]}-${m[1].padStart(2, '0')}`; return { tipo: 'mes', rotulo: mesPorExtenso(am), bate: (f) => f.data.startsWith(am) }; });
   tira(/ (\d{1,2})\/(\d{1,2}) /, (m) => { const d = dataIso(`${m[1]}/${m[2]}/${ano}`); return d ? { tipo: 'dia', rotulo: mostraData(d, true), bate: (f) => f.data === d } : null; });
   const meses = MESES.map(semAcento).join('|'); tira(new RegExp(` (?:de |em )?(${meses})(?: (?:de )?(20\\d{2}))? `), (m) => { const am = `${m[2] ?? ano}-${String(MESES.map(semAcento).indexOf(m[1]) + 1).padStart(2, '0')}`; return { tipo: 'mes', rotulo: mesPorExtenso(am), bate: (f) => f.data.startsWith(am) }; });
+  if (O) {
+    const nomes = O.meses.map(([n]) => n).sort((x, y) => y.length - x.length).join('|'), qual = (n: string) => String(O.meses.find(([k]) => k === n)![1]).padStart(2, '0');
+    for (const r of O.dia(nomes)) tira(new RegExp(` ${r.re} `), (m) => { const d = dataIso(`${m[r.a] ?? ano}-${qual(m[r.m])}-${m[r.d]}`); return d ? { tipo: 'dia', rotulo: mostraData(d, !m[r.a]), bate: (f) => f.data === d } : null; });
+    tira(new RegExp(` ${O.mes(nomes)} `), (m) => { const [n, a] = /^20\d\d$/.test(m[1] ?? '') || lingua === 'zh' ? [m[2], m[1]] : [m[1], m[2]], am = `${a ?? ano}-${qual(n)}`; return { tipo: 'mes', rotulo: mesPorExtenso(am), bate: (f) => f.data.startsWith(am) }; });
+    tira(new RegExp(` ${O.semDono} `), () => ({ tipo: 'dono', rotulo: 'Sem responsável', bate: (f) => !f.dono }));
+    tira(new RegExp(` ${O.dono} `), (m) => ({ tipo: 'dono', rotulo: `Com ${m[1][0].toUpperCase()}${m[1].slice(1)}`, bate: (f) => !!f.dono && semAcento(f.dono).toLowerCase().startsWith(m[1]) }));
+    for (const [, nome, bate] of SIT) tira(new RegExp(` (?:${O.situacao[nome as keyof typeof O.situacao]}) `), () => ({ tipo: 'situacao', rotulo: nome[0].toUpperCase() + nome.slice(1), bate }));
+    for (const [, classe, nome] of CLASSE) tira(new RegExp(` (?:${O.classe[classe]}) `), () => ({ tipo: 'classe', rotulo: `Só ${nome}`, bate: (f) => f.r.classe === classe }));
+    for (const k of Object.keys(O.forma) as (keyof typeof O.forma)[]) tira(new RegExp(` (?:${O.forma[k]}) `), () => ({ tipo: 'forma', rotulo: ROTULO_FORMA[k], bate: (f) => f.r.classe !== 'nota' && f.r.forma === k }));
+  }
   // responsável, situação, tipo, forma
   tira(/ (?:@|responsavel |com o |com a )([a-z]+) /, (m) => ({ tipo: 'dono', rotulo: `Com ${m[1][0].toUpperCase()}${m[1].slice(1)}`, bate: (f) => !!f.dono && semAcento(f.dono).toLowerCase().startsWith(m[1]) })); tira(/ sem responsavel /, () => ({ tipo: 'dono', rotulo: 'Sem responsável', bate: (f) => !f.dono }));
   for (const [re, nome, bate] of SIT) tira(new RegExp(` (?:${re.source.slice(1, -1)}) `), () => ({ tipo: 'situacao', rotulo: nome[0].toUpperCase() + nome.slice(1), bate }));
   for (const [re, classe, nome] of CLASSE) tira(new RegExp(` (?:${re.source.slice(1, -1)}) `), () => ({ tipo: 'classe', rotulo: `Só ${nome}`, bate: (f) => f.r.classe === classe }));
   tira(/ (pix|boletos?|cartao|ted|aplicativo) /, (m) => ({ tipo: 'forma', rotulo: m[1][0].toUpperCase() + m[1].slice(1), bate: (f) => f.r.classe !== 'nota' && f.r.forma === FORMAS[m[1]] }));
   // o que sobra: código com número, ou nome
-  for (const p of s.trim().split(' ').filter((x) => x && !['de', 'da', 'do', 'e', 'em', 'a', 'o', 'n', 'no', 'com', 'para'].includes(x))) {
+  for (const p of s.trim().split(' ').filter((x) => x && !['de', 'da', 'do', 'e', 'em', 'a', 'o', 'n', 'no', 'com', 'para', ...(O?.vazias ?? [])].includes(x))) {
     if (/\d/.test(p)) { const cru = simples(p).replace(/ /g, '|'), n = soDigitos(p); out.push({ tipo: 'codigo', cru: p, rotulo: `"${p}" em número, valor ou código`, bate: (f) => (n && String(Number(f.numero.replace(/\D.*/, '')) || '').startsWith(n)) || f.codigos.includes(cru) || (n.length >= 3 && String(Math.floor(f.valor / 100)).startsWith(n)) || (n.length >= 3 && !!f.doc?.includes(n) && !ehCpf(f.doc)) || false }); }
     else { const P = p.toUpperCase(); out.push({ tipo: 'texto', cru: p, rotulo: `"${p}"`, bate: (f) => f.texto.split(' ').some((t) => t.startsWith(P)) || (P.length > 4 && f.texto.split(' ').some((t) => Math.abs(t.length - P.length) < 2 && t[0] === P[0] && nomeParecido(P, t) >= .8)) || (P.length >= 3 && f.codigos.includes(P)) }); }
   }
   return out;
 }
-export function buscar(b: Base, q: string, base = fichas(b)) { const filtros = entender(q, b); return { filtros, itens: base.filter((f) => filtros.every((x) => x.bate(f))) }; }
+export function buscar(b: Base, q: string, base = fichas(b), lingua = 'pt') { const filtros = entender(q, b, lingua); return { filtros, itens: base.filter((f) => filtros.every((x) => x.bate(f))) }; }
 
 /** Tudo de uma empresa, junto pela raiz do documento. Sem documento, junta pelo nome. */
 export function empresas(b: Base, fs = fichas(b)) {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { animate } from 'motion';
 import { dinheiro, mostraDoc } from '../nucleo/basico.ts';
 import { calmo, loja, useLoja } from './loja.ts';
@@ -15,6 +15,8 @@ const TRACO: Record<string, string> = {
 export const Icone = ({ n, t = 20 }: { n: keyof typeof TRACO | string; t?: number }) => <svg viewBox="0 0 24 24" width={t} height={t} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={TRACO[n]} /></svg>;
 /** Documento. CPF só aparece inteiro se a pessoa pedir, e o pedido fica na trilha. */
 export function Doc({ d, id }: { d: string | null | undefined; id: string }) { const L = useLoja(), cpf = !!d && /^\d{11}$/.test(d), ja = L.base.revelados.has(id); return <span className="doc">{mostraDoc(d, ja)}{cpf && !ja && <button className="liso" onClick={(e) => { e.stopPropagation(); loja.faz(() => L.base.revelar(id, L.quem)); loja.recado('O CPF foi aberto. Isso ficou registrado na trilha com o seu nome.'); }}>Mostrar CPF</button>}</span>; }
+/** Frases seguidas, cada uma no seu pedaço de texto, para a tradução achar uma por uma. */
+export const Partes = ({ l }: { l: string[] }) => <>{l.map((x, i) => <Fragment key={i}>{x}</Fragment>)}</>;
 export const Tecla = ({ children }: { children: ReactNode }) => <kbd>{children}</kbd>;
 /** Gaveta que entra pela direita, com foco preso e Esc para sair. */
 export function Gaveta({ titulo, fechar, children, larga }: { titulo: ReactNode; fechar: () => void; children: ReactNode; larga?: boolean }) {

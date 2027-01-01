@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { verificarTrilha, type EventoTrilha } from '../nucleo/base.ts';
 import { calmo, loja, useLoja } from './loja.ts';
-import { Icone, Vazio } from './pecas.tsx';
+import { Icone, Partes, Vazio } from './pecas.tsx';
 export function Trilha() {
   const L = useLoja(), b = L.base, l = L.adulterado?.l ?? b.eventos, [sel, setSel] = useState<number | null>(null), [texto, setTexto] = useState(''), [ate, setAte] = useState<number | null>(null), [r, setR] = useState<ReturnType<typeof verificarTrilha> | null>(null), [so, setSo] = useState<'tudo' | 'gente' | 'regra'>('tudo'), lista = useRef<HTMLOListElement>(null), e = sel !== null ? l[sel] : null, [erro, setErro] = useState('');
   useEffect(() => { if (e) { setTexto(JSON.stringify({ quem: e.quem, tipo: e.tipo, dados: resumo(e) }, null, 2)); setErro(''); } }, [sel, L.adulterado]);
@@ -11,10 +11,10 @@ export function Trilha() {
   const ve = l.map((x, i) => [x, i] as const).filter(([x]) => (so === 'tudo' ? true : so === 'gente' ? !['Regra'].includes(x.quem) && x.tipo !== 'arquivo' : x.quem === 'Regra'));
   return <section className="trilha"><div className="t-esq"><div className="filtros" role="group" aria-label="Filtrar a trilha">{([['tudo', `Tudo, ${l.length}`], ['gente', 'Decisões de pessoas'], ['regra', 'Ações da regra']] as const).map(([k, t]) => <button key={k} aria-pressed={so === k} onClick={() => setSo(k)}>{t}</button>)}</div>
       <ol className="corrente" ref={lista}>{ve.map(([x, i]) => { const q = loja.base.contar(x), ruim = r && !r.ok && i === r.quebra, depois = r && !r.ok && i > r.quebra!; return <li key={i} data-n={x.n} data-s={ruim ? 'quebra' : depois ? 'depois' : ate !== null && i < ate ? 'ok' : undefined} data-eu={sel === i || undefined}><button onClick={() => setSel(i)}><i /><time>{new Date(x.quando).toLocaleTimeString('pt-BR')}</time><span><b>{q.texto}</b><small>{x.quem}</small></span><code>{x.selo.slice(0, 8)}</code></button></li>; })}</ol></div>
-    <aside><h1>A corrente está inteira?</h1><p>Cada registro leva o selo do anterior. Mexer em um só quebra a corrente dali para a frente.</p><button className="bt cheio" onClick={() => void conferir()}>Conferir os {l.length} registros</button>
+    <aside><h1>A corrente está inteira?</h1><p>Cada registro leva o selo do anterior. Mexer em um só quebra a corrente dali para a frente.</p><button className="bt cheio" onClick={() => void conferir()}>{`Conferir os ${l.length} registros`}</button>
       {r && <div className="veredito" data-ok={r.ok || undefined} role="status"><Icone n={r.ok ? 'certo' : 'alerta'} t={26} /><p><b>{r.ok ? 'Inteira' : `Quebrou no registro ${r.quebra! + 1}`}</b><span>{r.ok ? `${r.conferidos} selos refeitos, todos iguais.` : r.porque}</span></p></div>}
       {L.adulterado && <button className="bt" onClick={() => { loja.por({ adulterado: null }); setR(null); setAte(null); }}>Voltar para a trilha verdadeira</button>}
-      {e ? <div className="mexer"><h2>Registro {e.n}</h2><p>{b.contar(e).detalhe}</p><label>Faça o papel de quem quer esconder algo. Mude um valor ou um nome:<textarea spellCheck={false} value={texto} onChange={(x) => setTexto(x.target.value)} rows={9} /></label>{erro && <p className="erro">{erro}</p>}<button className="bt perigo" onClick={adulterar}>Mudar por fora</button></div> : <p className="dica">Clique em um registro para ver o que ele guarda e tentar adulterar.</p>}
+      {e ? <div className="mexer"><h2>{`Registro ${e.n}`}</h2><p><Partes l={b.contar(e).partes} /></p><label>Faça o papel de quem quer esconder algo. Mude um valor ou um nome:<textarea spellCheck={false} value={texto} onChange={(x) => setTexto(x.target.value)} rows={9} /></label>{erro && <p className="erro">{erro}</p>}<button className="bt perigo" onClick={adulterar}>Mudar por fora</button></div> : <p className="dica">Clique em um registro para ver o que ele guarda e tentar adulterar.</p>}
       <p className="miudo">A corrente mostra mudança feita depois. Quem refizer a trilha inteira gera selos novos, e por isso o selo final também sai impresso no relatório.</p></aside></section>;
 }
 /** Evento de arquivo guarda os registros inteiros. Para mexer à mão, basta o começo. */

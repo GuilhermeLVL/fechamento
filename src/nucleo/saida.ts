@@ -8,8 +8,9 @@ import { hmacHex, iguais } from './sha256.ts';
 export type Celula = string | number | { data: string } | { valor: number };
 /** Texto que começa com = + - @ vira fórmula no Excel. Um cliente chamado "=HYPERLINK" não pode rodar nada na máquina do contador. */
 const seguro = (s: string) => (/^[=+\-@\t\r]/.test(s) ? `'${s}` : s);
-export function csv(t: Celula[][], sep = ';') {
-  const c = (x: Celula) => { const s = typeof x === 'number' ? String(x) : typeof x === 'string' ? seguro(x) : 'data' in x ? mostraData(x.data) : numero(x.valor).replace(/\./g, ''); return /["\n\r]/.test(s) || s.includes(sep) ? `"${s.replace(/"/g, '""')}"` : s; };
+/** `ponto`: dinheiro com ponto decimal e data em AAAA-MM-DD, para a planilha de quem não usa vírgula. */
+export function csv(t: Celula[][], sep = ';', ponto = false) {
+  const c = (x: Celula) => { const s = typeof x === 'number' ? String(x) : typeof x === 'string' ? seguro(x) : 'data' in x ? (ponto ? x.data : mostraData(x.data)) : ponto ? (x.valor / 100).toFixed(2) : numero(x.valor).replace(/\./g, ''); return /["\n\r]/.test(s) || s.includes(sep) ? `"${s.replace(/"/g, '""')}"` : s; };
   return strToU8(`\ufeff${t.map((l) => l.map(c).join(sep)).join('\r\n')}\r\n`);
 }
 const xe = (s: string) => s.replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]!).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
