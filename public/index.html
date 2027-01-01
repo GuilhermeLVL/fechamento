@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fechamento: notas, cobranças e extrato se encaixam</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-tela="mesa">
+<canvas id="mundo" aria-label="Mesa com notas, cobranças e pagamentos como peças de encaixe"></canvas>
+<div id="selos" aria-hidden="true"></div>
+<header><strong>Fechamento</strong>
+<nav aria-label="Telas"><button data-t="mesa" aria-pressed="true">Mesa</button><button data-t="notas" aria-pressed="false">Ler nota</button><button data-t="trilha" aria-pressed="false">Trilha</button><button data-t="prova" aria-pressed="false">Prova</button></nav>
+<p id="aviso">Empresas, notas e extrato inventados. Sem valor fiscal.</p>
+<p id="conta" aria-live="polite"></p></header>
+<section id="folha" aria-live="polite"></section>
+<main id="notas" hidden></main><main id="trilha" hidden></main><main id="prova" hidden></main>
+<div id="dica" role="status" hidden></div>
+<script>document.fonts.load("800 90px Gaba").then(() => { const s = document.createElement("script"); s.src = "app.js"; document.body.append(s); });</script>
+</body>
+</html>

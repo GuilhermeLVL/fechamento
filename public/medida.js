@@ -1,0 +1,2 @@
+/** 50 notas em quatro estados, lidas de verdade. O roteiro de medição fica no repositório do portfólio. */
+export const LEITURA = {"notas":50,"soma":{"campos":1000,"certo":929,"pego":71,"passou":0,"alarme":1},"estados":{"nota limpa":{"campos":250,"certo":244,"pego":6,"passou":0,"ms":788},"girada":{"campos":250,"certo":249,"pego":1,"passou":0,"ms":658},"amassada":{"campos":250,"certo":197,"pego":53,"passou":0,"ms":709},"borrada":{"campos":250,"certo":239,"pego":11,"passou":0,"ms":810}}};
